@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Doors</title>
+<meta name="description" content="Three Doors: an interactive walk through anti-Black racism in Canadian schools, healthcare and media. AFST 302 group project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--wall:light-dark(#f1eee9,#1c1b1a);--ink:light-dark(#151515,#f1efec);--soft:light-dark(#5c5a57,#b5b2ad);--line:light-dark(#e3dfd8,#2e2d2b);--card:light-dark(#f7f5f2,#1d1c1b);
+--school:#f2b630;--hosp:#12858d;--news:#d8402f;--wood:#8a5a36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,7vw,60px);font-weight:800}
+h2{font-size:clamp(28px,4vw,38px);font-weight:800;margin-bottom:10px}
+h3{font-size:21px;font-weight:700}
+p{margin:.6em 0;max-width:68ch}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #5b9bff;outline-offset:3px}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.note{font-size:14px;color:var(--soft)}
+.eyebrow{font-size:15px;font-weight:600;color:var(--soft);margin:0 0 10px}
+.view{display:none}.view.on{display:block}
+.sec{border-top:1px solid var(--line)}
+
+/* hero */
+.hero{background:var(--wall)}
+.heroGrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lede{font-size:20px;color:var(--soft)}
+.start{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-weight:700;text-decoration:none;border-bottom:2px solid currentColor}
+@media(max-width:760px){.heroGrid{grid-template-columns:1fr}}
+
+/* video placeholder */
+.vid{position:relative;aspect-ratio:16/9;width:100%;max-width:860px;background:var(--card);border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--soft)}
+.vid b{display:block;font:700 21px Archivo,sans-serif;color:var(--ink);margin-bottom:2px}
+.play{width:66px;height:66px;border-radius:50%;background:var(--c,#151515);margin:0 auto 12px;display:grid;place-items:center;box-shadow:0 10px 24px -10px var(--c,#000)}
+.play::after{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+.hero .vid{background:var(--bg);border-style:solid}
+.who{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600}
+.who i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+
+/* hallway */
+.hall{background:var(--wall);padding-top:8px}
+.prog{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 26px}
+.dots{display:flex;gap:8px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--soft)}
+.dots i.on{background:var(--ink);border-color:var(--ink)}
+.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,3vw,40px);max-width:1000px}
+.door{display:block;text-decoration:none;color:var(--ink);text-align:center;background:none;border:0;padding:0}
+.frame{position:relative;display:block;aspect-ratio:1/2;max-height:340px;margin:0 auto;border:9px solid light-dark(#d6cfc4,#3a3835);border-bottom:0;background:light-dark(#fffdf7,#2a2927);perspective:900px;box-shadow:0 28px 36px -24px color-mix(in srgb,var(--c) 75%,transparent)}
+.leaf{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.12),rgba(0,0,0,0) 30%),var(--c);transform-origin:left center;transition:transform .6s cubic-bezier(.2,.7,.2,1);border-right:3px solid rgba(0,0,0,.15)}
+.leaf::before{content:"";position:absolute;left:18%;right:18%;top:9%;height:22%;background:#fff;opacity:.42}
+.leaf::after{content:"";position:absolute;right:11%;top:54%;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.12)}
+.door:hover .leaf,.door:focus-visible .leaf{transform:rotateY(-62deg)}
+.door.locked .leaf{filter:saturate(.35)}
+.door.locked:hover .leaf,.door.locked:focus-visible .leaf{transform:rotateY(-8deg)}
+.lock{position:absolute;right:9%;top:60%;width:22px;height:18px;border-radius:3px;background:#e9e2d6;z-index:2}
+.lock::before{content:"";position:absolute;left:4px;top:-11px;width:10px;height:12px;border:3px solid #e9e2d6;border-bottom:0;border-radius:8px 8px 0 0}
+.door:not(.locked) .lock{display:none}
+.stamp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-12deg);z-index:2;background:var(--bg);color:var(--ink);border:3px solid var(--ink);font:800 13px Archivo,sans-serif;padding:3px 8px;border-radius:4px;opacity:0;transition:opacity .3s}
+.door.opened .stamp{opacity:1}
+.sign{display:block;margin-top:14px;font:700 18px Archivo,sans-serif}
+.sub{display:block;font-size:14px;color:var(--soft)}
+.floor{height:16px;background:linear-gradient(light-dark(#d6cfc4,#3a3835),transparent);max-width:1000px}
+.msg{min-height:1.6em;margin-top:18px;font-weight:600}
+.msg button{border:0;background:none;padding:0;text-decoration:underline;font-weight:700;color:inherit;min-height:44px}
+@media(max-width:640px){.doors{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px;max-width:420px}.frame{max-height:260px;border-width:6px}}
+
+/* foundations */
+.found{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 30px;margin-top:18px}
+.found div{border-top:2px solid var(--ink);padding:14px 0 18px}
+.found b{display:block;font:700 18px Archivo,sans-serif;margin-bottom:4px}
+.found span{display:block;font-size:14px;color:var(--soft);margin-top:6px}
+
+/* door views */
+.top{color:#fff;background:var(--c)}
+.top.school{color:#161616}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;border-bottom:2px solid currentColor;margin-bottom:10px}
+.top .eyebrow{color:inherit;opacity:.8}
+.story{font-size:clamp(20px,2.6vw,26px);font-family:Archivo,sans-serif;font-weight:500;line-height:1.25;margin-top:14px;max-width:34ch}
+.story::before{content:"The single story: ";font-weight:800}
+
+/* scenario */
+.scene{background:var(--card);border-radius:10px;padding:clamp(18px,3vw,32px);max-width:860px;border-top:6px solid var(--c)}
+.where{font-size:14px;font-weight:700;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{text-align:left;padding:14px 16px;min-height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt.pick{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+.opt:disabled{cursor:default}.opt:disabled:not(.pick){opacity:.55}
+.out{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:none}
+.out.on{display:block}
+.go{padding:12px 20px;min-height:44px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700}
+.ghost{background:none;color:var(--ink);border:2px solid var(--line)}
+
+/* guess */
+.guess{max-width:860px}
+.guess label{font-weight:600;display:block;margin-bottom:10px;font-size:18px}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 260px;accent-color:var(--c);height:44px}
+.val{font:800 clamp(34px,6vw,50px) Archivo,sans-serif;min-width:3.4ch;font-variant-numeric:tabular-nums}
+.bars{margin-top:18px;display:none}.bars.on{display:block}
+.bar{margin:10px 0}.bar span{font-size:15px;font-weight:600}
+.bar i{display:block;height:28px;border-radius:4px;background:light-dark(#c9c4bc,#4a4845);width:0;transition:width .8s ease;margin-top:4px}
+.bar.real i{background:var(--c)}
+
+/* headline game */
+.heads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;max-width:860px}
+.head{padding:20px;min-height:44px;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:700 20px/1.25 Archivo,sans-serif;position:relative}
+.head::before{content:"HEADLINE";display:block;font:700 11px "Source Sans 3",sans-serif;letter-spacing:.06em;color:var(--soft);margin-bottom:8px}
+.head:hover:not(:disabled){border-color:var(--news)}
+.head:disabled{cursor:default}.head:disabled:not(.pick){opacity:.55}
+.head.pick{border-color:var(--news);background:color-mix(in srgb,var(--news) 10%,var(--bg))}
+@media(max-width:640px){.heads{grid-template-columns:1fr}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:960px;margin-top:12px}
+.stats div{border-top:3px solid var(--c);padding-top:10px}
+.stats b{display:block;font:800 clamp(30px,4vw,38px) Archivo,sans-serif;white-space:nowrap}
+.stats span{font-size:15px;color:var(--soft)}
+
+/* fix card */
+.fix{background:color-mix(in srgb,var(--c) 11%,var(--bg));border-radius:10px;padding:clamp(20px,3vw,36px);max-width:860px;border-left:10px solid var(--c)}
+.fix dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px 18px;margin:16px 0 0}
+.fix dt{font-weight:700;color:var(--soft)}.fix dd{margin:0}
+@media(max-width:600px){.fix dl{grid-template-columns:1fr;gap:2px}.fix dt{margin-top:10px}}
+.next{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.next a{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;font-weight:700;text-decoration:none;border:2px solid var(--line)}
+.next a.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* finale */
+.recap{max-width:860px;display:grid;gap:12px;margin-top:10px}
+.recap div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.recap b{font-family:Archivo,sans-serif}
+@media(max-width:600px){.recap div{grid-template-columns:1fr;gap:2px}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}
+.three div{background:color-mix(in srgb,var(--c) 12%,var(--bg));border-top:6px solid var(--c);border-radius:8px;padding:18px}
+.three h3{margin-bottom:6px}.three p{font-size:16px;margin:.3em 0}
+@media(max-width:820px){.three{grid-template-columns:1fr}}
+.moves{max-width:860px;display:grid;gap:10px;margin-top:14px}
+.move{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:2px solid var(--line);border-radius:8px;cursor:pointer}
+.move:has(input:checked){border-color:var(--wood);background:color-mix(in srgb,var(--wood) 10%,var(--bg))}
+.move input{width:22px;height:22px;margin-top:3px;accent-color:var(--wood);flex:none}
+.done{margin-top:16px;font-weight:700;font-size:19px;min-height:1.6em}
+.credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;max-width:860px}
+.credits div{border-top:2px solid var(--ink);padding-top:8px}
+.credits span{display:block;font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.leaf,.bar i,.stamp{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<main id="v-home" class="view on">
+  <section class="band hero">
+    <div class="wrap heroGrid">
+      <div>
+        <p class="eyebrow">AFST 302 · Anti-Black Racism in North America</p>
+        <h1>Three Doors</h1>
+        <p class="lede">Anti-Black racism in Canada doesn't live in one place. It lives inside the institutions we trust, and each one tells its own single story about Black people.</p>
+        <p>Watch our introduction, then walk through three doors. Behind each one, you make the choices. Behind the fourth, you'll hear from someone who has lived it.</p>
+        <a class="start" href="#hallway">Go to the hallway ↓</a>
+      </div>
+      <div>
+        <div class="vid" style="--c:var(--wood)"><div><div class="play"></div><b>Start here · 45 sec</b>Our introduction, with all three of us</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band hall" id="hallway">
+    <div class="wrap">
+      <div class="prog"><h2 style="margin:0">The hallway</h2><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="progTxt" class="note" aria-live="polite">0 of 3 doors opened</span></div>
+      <nav class="doors" aria-label="Doors">
+        <a class="door" id="d-school" href="#school" style="--c:var(--school)"><span class="frame"><span class="leaf"></span><span class="stamp">OPENED</span></span><span class="sign">The School</span><span class="sub">Door 1 · Education</span></a>
+        <a class="door" id="d-hospital" href="#hospital" style="--c:var(--hosp)"><span class="frame"><span class="leaf"></span><span class="stamp">OPENED</span></span><span class="sign">The Hospital</span><span class="sub">Door 2 · Healthcare</span></a>
+        <a class="door" id="d-newsroom" href="#newsroom" style="--c:var(--news)"><span class="frame"><span class="leaf"></span><span class="stamp">OPENED</span></span><span class="sign">The Newsroom</span><span class="sub">Door 3 · Media</span></a>
+        <a class="door locked" id="d-finale" href="#finale" style="--c:var(--wood)"><span class="frame"><span class="leaf"></span><span class="lock"></span></span><span class="sign">In Their Words</span><span class="sub" id="finSub">Opens after the other three</span></a>
+      </nav>
+      <div class="floor"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Before you open the doors</h2>
+      <p>Five ideas from the course that explain why these doors exist in the first place.</p>
+      <div class="found">
+        <div><b>Apologies aren't enough</b>Canadian governments have apologized for historical wrongs. Apologies matter because the past still shapes the present, but only action changes outcomes.<span>Week 1</span></div>
+        <div><b>Racism is structural</b>Critical Race Theory and intersectional analysis show racism working through systems, not just through individual attitudes.<span>Week 2</span></div>
+        <div><b>The danger of a single story</b>Adichie: tell one story about a people again and again, and it becomes the only story. Africa's history did not begin with the slave trade.<span>Week 3</span></div>
+        <div><b>How we got here</b>Plantation slavery helped build Western wealth, and immigration policy decided who was welcome in Canada.<span>Weeks 4 and 7</span></div>
+        <div><b>Why it's hard to talk about</b>DiAngelo's white fragility: small amounts of racial stress trigger defensive moves that shut the conversation down.<span>Week 6</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ DOOR 1: SCHOOL ============ -->
+<main id="v-school" class="view" style="--c:var(--school)">
+  <section class="band top school">
+    <div class="wrap">
+      <a class="back" href="#hallway">← Back to the hallway</a>
+      <p class="eyebrow">Door 1 · Education · Week 8</p>
+      <h1>The School</h1>
+      <p class="story">Black children are threatening, not innocent.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <div class="vid"><div><div class="play"></div><b>Education · 2.5 min</b>The problem, our fix, and how we'd measure it</div></div>
+      <p class="who"><i></i>Presented by Person A</p>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>Your turn: you're the teacher</h2>
+      <div class="scene">
+        <div class="where">Grade 2 classroom · 10:40 a.m.</div>
+        <p>A Black student in your class throws her pencil and starts crying after another student grabs her book. A few kids are staring. What do you do?</p>
+        <div class="opts" data-s="school"></div>
+        <div class="out"></div>
+      </div>
+      <p class="note">Fictional scenario written for this project.</p>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap guess" data-g="school">
+      <h2>Guess the number</h2>
+      <label for="g-school">In Toronto, Black students make up 13% of the student body. What share of students labelled "gifted" are Black?</label>
+      <div class="row"><input type="range" id="g-school" min="0" max="30" step="1" value="13"><span class="val">13%</span><button class="go">Lock it in</button></div>
+      <div class="bars"><div class="bar"><span>Your guess</span><i></i></div><div class="bar real"><span>Actual: 3%</span><i></i></div>
+      <p>Source: Maynard (2017), Week 8. Black students were also twice as likely to drop out, and Black students in Alberta have described instructors giving them "the silent treatment."</p></div>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>The fix</h2>
+      <div class="fix">
+        <h3>Stop sorting kids early, and count what's happening</h3>
+        <dl>
+          <dt>What</dt><dd>End academic streaming before Grade 10. Publish suspension, discipline and gifted-referral data by race every year. Make Black Canadian history a required part of the Alberta curriculum.</dd>
+          <dt>Who</dt><dd>Alberta Education; school boards like the CBE and Calgary Catholic; teacher education programs.</dd>
+          <dt>Measured by</dt><dd>The gap between Black and non-Black students in suspensions, gifted referrals and graduation rates, tracked every year until it closes.</dd>
+        </dl>
+      </div>
+      <div class="next"><a class="main" href="#hospital">Next door: The Hospital →</a><a href="#hallway">Back to the hallway</a></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ DOOR 2: HOSPITAL ============ -->
+<main id="v-hospital" class="view" style="--c:var(--hosp)">
+  <section class="band top">
+    <div class="wrap">
+      <a class="back" href="#hallway">← Back to the hallway</a>
+      <p class="eyebrow">Door 2 · Healthcare · Week 10</p>
+      <h1>The Hospital</h1>
+      <p class="story">Black patients exaggerate their pain.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <div class="vid"><div><div class="play"></div><b>Healthcare · 2.5 min</b>The problem, our fix, and how we'd measure it</div></div>
+      <p class="who"><i></i>Presented by Person B</p>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>Your turn: you're the nurse</h2>
+      <div class="scene">
+        <div class="where">Postpartum unit · 2 a.m.</div>
+        <p>A Black patient who gave birth two days ago presses her call button. She says she has the worst headache of her life and that something feels wrong. Her chart says she's recovering normally. What do you do?</p>
+        <div class="opts" data-s="hospital"></div>
+        <div class="out"></div>
+      </div>
+      <p class="note">Fictional scenario written for this project.</p>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap guess" data-g="hospital">
+      <h2>Guess the number</h2>
+      <label for="g-hospital">A Canadian study of almost 1.5 million births compared Black and White patients. How much higher was the risk of severe maternal morbidity, meaning life-threatening complications, for Black patients?</label>
+      <div class="row"><input type="range" id="g-hospital" min="0" max="150" step="1" value="20"><span class="val">20%</span><button class="go">Lock it in</button></div>
+      <div class="bars"><div class="bar"><span>Your guess</span><i></i></div><div class="bar real"><span>Actual: 66% higher</span><i></i></div>
+      <p>Source: CMAJ, October 2026 (Week 10). The Public Health Agency of Canada also names systemic discrimination and under-treatment in hospitals, and the chronic stress of racism, as drivers of poorer health.</p></div>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>The fix</h2>
+      <div class="fix">
+        <h3>Count it, train for it, fund the bridge</h3>
+        <dl>
+          <dt>What</dt><dd>Collect voluntary, self-reported race-based health data across Alberta and publish it every year. Make anti-racism training required in medical and nursing education. Fund Black community health navigators.</dd>
+          <dt>Who</dt><dd>Alberta Health Services and the provincial government; medical and nursing schools; community health organizations.</dd>
+          <dt>Measured by</dt><dd>The gap in severe maternal morbidity between Black and White patients in Alberta, tracked every year until it's gone.</dd>
+        </dl>
+      </div>
+      <div class="next"><a class="main" href="#newsroom">Next door: The Newsroom →</a><a href="#hallway">Back to the hallway</a></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ DOOR 3: NEWSROOM ============ -->
+<main id="v-newsroom" class="view" style="--c:var(--news)">
+  <section class="band top">
+    <div class="wrap">
+      <a class="back" href="#hallway">← Back to the hallway</a>
+      <p class="eyebrow">Door 3 · Media · Week 12</p>
+      <h1>The Newsroom</h1>
+      <p class="story">Black families are poor, dependent and unstable.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <div class="vid"><div><div class="play"></div><b>Media · 2.5 min</b>The problem, our fix, and how we'd measure it</div></div>
+      <p class="who"><i></i>Presented by Person C</p>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>Your turn: you're the editor</h2>
+      <p id="hq"></p>
+      <div class="heads" id="heads"></div>
+      <p class="note">Example headlines written for this project. Round <span id="hn">1</span> of 3.</p>
+      <div class="out" id="hout"><h3 id="ht"></h3><p id="hp"></p><button class="go" id="hnext">Next round</button></div>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap guess" data-g="newsroom">
+      <h2>Guess the number</h2>
+      <label for="g-newsroom">The last time anyone studied who works in Canadian newsrooms was 2004. What share of reporters were non-white?</label>
+      <div class="row"><input type="range" id="g-newsroom" min="0" max="40" step="1" value="15"><span class="val">15%</span><button class="go">Lock it in</button></div>
+      <div class="bars"><div class="bar"><span>Your guess</span><i></i></div><div class="bar real"><span>Actual: 3.4%</span><i></i></div>
+      <p>Source: John Miller, New Canadian Media, cited in Daly et al. (2020), Week 12. A 2010 study found racialized people held only 4.8% of board and executive roles at media outlets.</p></div>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>What the frame leaves out</h2>
+      <div class="stats">
+        <div><b>59% vs 27%</b><span>Black families' share of the poor: shown in US news vs in reality (Dixon, 2018)</span></div>
+        <div><b>Under 10%</b><span>Stories that cited any structural barrier to Black wealth (Dixon, 2018)</span></div>
+        <div><b>1.5×</b><span>How much more often news showed a White family, not a Black one, as an example of stability (Dixon, 2018)</span></div>
+      </div>
+      <p style="margin-top:18px">When CNN's Omar Jimenez, who is Black and Latino, was arrested live on air in Minneapolis in 2020, his white colleague Josh Campbell identified himself nearby and was allowed to stay. Campbell said he was "treated much differently."</p>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>The fix</h2>
+      <div class="fix">
+        <h3>Count who's in the room, and change the frame</h3>
+        <dl>
+          <dt>What</dt><dd>Canadian outlets audit and publish newsroom diversity every two years. Editorial guidelines require structural context in stories about race. Codes of conduct can no longer use "objectivity" to silence Black journalists who speak about their own experience.</dd>
+          <dt>Who</dt><dd>News organizations; the Canadian Association of Journalists; journalism schools.</dd>
+          <dt>Measured by</dt><dd>The share of Black and racialized journalists at every level, from reporter to executive, and the share of race-related stories that include structural causes.</dd>
+        </dl>
+      </div>
+      <div class="next"><a class="main" href="#finale">Open the fourth door →</a><a href="#hallway">Back to the hallway</a></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ DOOR 4: FINALE ============ -->
+<main id="v-finale" class="view" style="--c:var(--wood)">
+  <section class="band top">
+    <div class="wrap">
+      <a class="back" href="#hallway">← Back to the hallway</a>
+      <p class="eyebrow">The fourth door</p>
+      <h1>In Their Words</h1>
+      <p class="story" style="max-width:40ch">You've seen three systems. Now hear from a person.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <div class="vid"><div><div class="play"></div><b>Interview · 6–7 min</b>A conversation with a Black Calgarian about school, healthcare, the media, and what they'd change</div></div>
+      <p class="who"><i></i>Interview by Person A, Person B and Person C</p>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>What you chose</h2>
+      <p>Your path through the three doors.</p>
+      <div class="recap" id="recap"></div>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>Three ways to tackle anti-Black racism</h2>
+      <div class="three">
+        <div style="--c:var(--school)"><h3>In schools</h3><p>End streaming before Grade 10, publish discipline and gifted data by race, and require Black Canadian history.</p><p class="note">Measured by gaps in suspensions, gifted referrals and graduation.</p></div>
+        <div style="--c:var(--hosp)"><h3>In healthcare</h3><p>Collect race-based health data, require anti-racism training for clinicians, and fund Black health navigators.</p><p class="note">Measured by the gap in severe maternal morbidity.</p></div>
+        <div style="--c:var(--news)"><h3>In the media</h3><p>Audit newsroom diversity every two years, require structural context, and stop using "objectivity" to silence Black journalists.</p><p class="note">Measured by newsroom demographics and story framing.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>Your move</h2>
+      <p>Those fixes are for institutions. These are for you. Tick the ones you'll commit to.</p>
+      <div class="moves" id="moves">
+        <label class="move"><input type="checkbox"><span><b>Interrupt the "mosquito bites."</b> When someone makes a microaggression, say something, even just "what do you mean by that?"</span></label>
+        <label class="move"><input type="checkbox"><span><b>Question the frame.</b> Before sharing a story about Black communities, ask whether it mentions any structural cause.</span></label>
+        <label class="move"><input type="checkbox"><span><b>Ask for the data.</b> Push your school or workplace to collect and publish equity data by race.</span></label>
+      </div>
+      <p class="done" id="done" aria-live="polite"></p>
+    </div>
+  </section>
+  <section class="band sec">
+    <div class="wrap">
+      <h2>Credits</h2>
+      <div class="credits">
+        <div><b>Person A</b><span>Door 1: The School</span></div>
+        <div><b>Person B</b><span>Door 2: The Hospital</span></div>
+        <div><b>Person C</b><span>Door 3: The Newsroom</span></div>
+        <div><b>Our interviewee</b><span>With thanks, for sharing their story</span></div>
+      </div>
+      <h3 style="margin:32px 0 8px">Sources</h3>
+      <p class="note" style="max-width:none">Akinfemisoye-Adejare, AFST 302 lecture slides, Weeks 1–12 (Fall 2026) · CMAJ (Oct 2026), racial inequities in severe maternal morbidity among Black and White people in Canada · Public Health Agency of Canada, <i>Social determinants and inequities in health for Black Canadians: A Snapshot</i> · Maynard (2017, 2022) · Cameron &amp; Jefferies (2021) · Dixon (2018), via T. Jan, <i>Washington Post</i> · Entman (1993) · Miller, <i>New Canadian Media</i> · Daly, Brown, Sobowale &amp; Stewart (2020), <i>Amplifying Voices, Protecting Lives</i> · Cole (2020), <i>The Skin We're In</i> · DiAngelo (2011, 2018) · Adichie, <i>The Danger of a Single Story</i>.</p>
+      <div class="next"><a class="main" href="#home">Back to the start</a></div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  const state={visited:new Set(),choice:{},guess:{},heads:[]};
+  const doorViews=["school","hospital","newsroom"];
+  const views=["home","school","hospital","newsroom","finale"];
+  const $=id=>document.getElementById(id);
+
+  const paintHall=()=>{
+    const n=state.visited.size;
+    document.querySelectorAll(".dots i").forEach((d,i)=>d.classList.toggle("on",i<n));
+    $("progTxt").textContent=n===3?"All three doors opened. The fourth is unlocked.":`${n} of 3 doors opened`;
+    doorViews.forEach(v=>$("d-"+v).classList.toggle("opened",state.visited.has(v)));
+    const open=n===3;$("d-finale").classList.toggle("locked",!open);
+    $("finSub").textContent=open?"The interview · now open":"Opens after the other three";
+  };
+
+  const route=()=>{
+    const h=location.hash.slice(1);
+    let v=views.includes(h)?h:"home";
+    views.forEach(n=>$("v-"+n).classList.toggle("on",n===v));
+    if(doorViews.includes(v))state.visited.add(v);
+    if(v==="finale")renderRecap();
+    paintHall();
+    if(h==="hallway"){$("hallway").scrollIntoView();}else window.scrollTo(0,0);
+  };
+
+  $("d-finale").addEventListener("click",e=>{
+    if(state.visited.size<3){e.preventDefault();
+      const left=doorViews.filter(v=>!state.visited.has(v)).length;
+      $("msg").innerHTML=`This door opens after the other three. ${left} to go. <button type="button" id="skip">Open it anyway</button>`;
+      $("skip").addEventListener("click",()=>{location.hash="finale"});
+    }
+  });
+
+  const scen={
+    hospital:{pattern:"The Public Health Agency of Canada reports systemic discrimination and under-treatment of Black patients in Canadian healthcare, and links the chronic stress of racism to worse health.",c:[
+      {t:"Reassure her that headaches are common after birth and offer acetaminophen.",s:"Reassured her and gave acetaminophen",h:"She waits, and gets worse.",p:"A severe headache after birth can be a warning sign of postpartum preeclampsia, a dangerous rise in blood pressure. Treating it as routine delays care. This is what under-treatment looks like from the inside: not cruelty, just not believing her."},
+      {t:"Check her blood pressure right away and page the physician.",s:"Checked her blood pressure and paged the doctor",h:"You caught it.",p:"Her blood pressure is high. A severe headache after birth can signal postpartum preeclampsia, and fast action prevents serious harm. You treated her words as evidence, which Black patients too often don't get."},
+      {t:"Chart it and tell her the doctor will see her on morning rounds.",s:"Charted it and waited for morning rounds",h:"Six hours is a long time.",p:"Documenting isn't acting. By morning, a treatable warning sign can become an emergency. When a patient says something feels wrong, that is clinical information."}]},
+    school:{pattern:"This isn't hypothetical. In 2016, police called by a Mississauga school handcuffed a six-year-old Black girl at her wrists and ankles. Maynard argues Black children are too often seen as threatening rather than as children (Week 8).",c:[
+      {t:"Kneel down, ask her what happened, and help her calm down.",s:"Knelt down and helped her calm down",h:"You saw a kid.",p:"She was upset because someone took her book. You handled it the way you would for any seven-year-old, and she's back to work in five minutes. Nothing goes on her record."},
+      {t:"Send her to the principal's office for aggressive behaviour.",s:"Sent her to the office for aggression",h:"It goes on her record.",p:"Her file now says 'aggressive.' Small reports like this add up, and they follow Black students into later decisions about discipline and which academic stream they're placed in."},
+      {t:"Call the school's security or resource officer.",s:"Called security",h:"You called security on a seven-year-old.",p:"A crying child has now been treated as a safety threat, in front of her classmates. Moments like this are where the 'threatening' single story begins in a child's life."}]}
+  };
+  document.querySelectorAll(".opts").forEach(opts=>{
+    const key=opts.dataset.s,S=scen[key],out=opts.nextElementSibling;
+    opts.innerHTML=S.c.map((c,i)=>`<button class="opt" data-i="${i}">${c.t}</button>`).join("");
+    opts.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;const i=+b.dataset.i,c=S.c[i];
+      state.choice[key]=i;
+      opts.querySelectorAll(".opt").forEach(x=>{x.disabled=true;x.classList.toggle("pick",x===b)});
+      out.innerHTML=`<h3>${c.h}</h3><p>${c.p}</p><p><b>The pattern:</b> ${S.pattern}</p><button class="go ghost">Try another choice</button>`;
+      out.classList.add("on");
+      out.querySelector("button").addEventListener("click",()=>{opts.querySelectorAll(".opt").forEach(x=>{x.disabled=false;x.classList.remove("pick")});out.classList.remove("on")});
+    });
+  });
+
+  const actual={school:3,hospital:66,newsroom:3.4};
+  document.querySelectorAll(".guess").forEach(g=>{
+    const key=g.dataset.g,r=g.querySelector("input"),v=g.querySelector(".val"),bars=g.querySelector(".bars"),[yb,ab]=bars.querySelectorAll("i"),max=+r.max;
+    r.addEventListener("input",()=>v.textContent=r.value+"%");
+    g.querySelector(".go").addEventListener("click",()=>{state.guess[key]=+r.value;bars.classList.add("on");
+      requestAnimationFrame(()=>{yb.style.width=(r.value/max*100)+"%";ab.style.width=(actual[key]/max*100)+"%"})});
+  });
+
+  const rounds=[
+    {q:"A new report on family poverty in a Calgary neighbourhood.",a:"Welfare use climbs in Black neighbourhood",b:"Decades of housing barriers leave families struggling, report finds",
+     p:"In US national news, Black families were 59% of the poor shown but only 27% of the actually poor, and fewer than 10% of stories cited any structural barrier (Dixon, 2018). One headline blames people; the other names a cause."},
+    {q:"A community youth program is shutting down.",a:"With fathers absent, youth program was last line of defence",b:"Youth program closes after funding cut; parents rally to save it",
+     p:"News media are more likely to show Black fathers as uninvolved. Research finds Black fathers are actually more involved in parenting than White fathers, whether or not they live with their kids (Dixon, 2018)."},
+    {q:"A Black reporter writes a column about racism she has faced in Canadian newsrooms.",a:"Reporter accused of bias after column on race",b:"Black journalist shares lived experience of newsroom racism",
+     p:"Daly et al. (2020) and Desmond Cole describe how 'objectivity' is used to silence Black journalists who speak about their own experience, while white colleagues have been allowed to take public stands."}
+  ];
+  let r=0;const heads=$("heads"),hout=$("hout");
+  const showRound=()=>{const R=rounds[r];$("hq").textContent="Same story: "+R.q+" Which headline do you run?";$("hn").textContent=r+1;
+    const pair=r%2?[["b",R.b],["a",R.a]]:[["a",R.a],["b",R.b]];
+    heads.innerHTML=pair.map(([k,t])=>`<button class="head" data-h="${k}">${t}</button>`).join("");hout.classList.remove("on")};
+  heads.addEventListener("click",e=>{const b=e.target.closest(".head");if(!b||b.disabled)return;
+    state.heads[r]=b.dataset.h;
+    heads.querySelectorAll(".head").forEach(x=>{x.disabled=true;x.classList.toggle("pick",x===b)});
+    $("ht").textContent=b.dataset.h==="a"?"You ran the single story.":"You ran the full story.";
+    $("hp").textContent=rounds[r].p;
+    $("hnext").textContent=r<rounds.length-1?"Next round":"Play again";hout.classList.add("on")});
+  $("hnext").addEventListener("click",()=>{r=(r+1)%rounds.length;showRound()});
+  showRound();
+
+  const renderRecap=()=>{
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const ch=k=>state.choice[k]!==undefined?scen[k].c[state.choice[k]].s:"You didn't choose yet";
+    const gs=(k,unit)=>state.guess[k]!==undefined?`You guessed ${state.guess[k]}%. The real number: ${actual[k]}%${unit}.`:"";
+    const picked=state.heads.filter(Boolean),full=picked.filter(h=>h==="b").length;
+    const hd=picked.length?`You ran the full story in ${full} of ${picked.length} headline${picked.length>1?"s":""}.`:"You didn't pick a headline yet";
+    const rows=[["The School",ch("school"),gs("school","")],["The Hospital",ch("hospital"),gs("hospital"," higher")],["The Newsroom",hd,gs("newsroom","")]];
+    $("recap").innerHTML=rows.map(([d,a,b])=>`<div><b>${esc(d)}</b><span>${esc(a)}.${b?" "+esc(b):""}</span></div>`).join("").replace(/\.\./g,".");
+  };
+
+  const moves=$("moves"),done=$("done");
+  moves.addEventListener("change",()=>{const n=moves.querySelectorAll("input:checked").length;
+    done.textContent=n===0?"":n===3?"All three. That's how a single story gets rewritten.":`${n} of 3. Every one counts.`});
+
+  window.addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
