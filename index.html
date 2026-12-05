@@ -41,6 +41,7 @@ a{color:inherit}button{font:inherit;cursor:pointer}
 .play{width:66px;height:66px;border-radius:50%;background:var(--c,#151515);margin:0 auto 12px;display:grid;place-items:center;box-shadow:0 10px 24px -10px var(--c,#000)}
 .play::after{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
 .hero .vid{background:var(--bg);border-style:solid}
+video.player{display:block;padding:0;border:0;background:#000;object-fit:contain;box-shadow:0 18px 40px -24px rgba(0,0,0,.55)}
 .who{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600}
 .who i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 
@@ -166,7 +167,7 @@ input[type=range]{flex:1 1 260px;accent-color:var(--c);height:44px}
         <a class="start" href="#hallway">Go to the hallway ↓</a>
       </div>
       <div>
-        <div class="vid" style="--c:var(--wood)"><div><div class="play"></div><b>Start here · 45 sec</b>Our introduction, with all three of us</div></div>
+        <video class="vid player" controls preload="metadata" playsinline poster="videos/intro.jpg" aria-label="Introduction video"><source src="videos/intro.mp4" type="video/mp4"><track kind="captions" src="videos/intro.vtt" srclang="en" label="English"></video>
       </div>
     </div>
   </section>
@@ -265,7 +266,7 @@ input[type=range]{flex:1 1 260px;accent-color:var(--c);height:44px}
   </section>
   <section class="band">
     <div class="wrap">
-      <div class="vid"><div><div class="play"></div><b>Healthcare · 2.5 min</b>The problem, our fix, and how we'd measure it</div></div>
+      <video class="vid player" controls preload="metadata" playsinline poster="videos/hospital.jpg" aria-label="Door 2, The Hospital: video"><source src="videos/hospital.mp4" type="video/mp4"><track kind="captions" src="videos/hospital.vtt" srclang="en" label="English"></video>
       <p class="who"><i></i>Presented by Person B</p>
     </div>
   </section>
@@ -318,7 +319,7 @@ input[type=range]{flex:1 1 260px;accent-color:var(--c);height:44px}
   </section>
   <section class="band">
     <div class="wrap">
-      <div class="vid"><div><div class="play"></div><b>Media · 2.5 min</b>The problem, our fix, and how we'd measure it</div></div>
+      <video class="vid player" controls preload="metadata" playsinline poster="videos/newsroom.jpg" aria-label="Door 3, The Newsroom: video"><source src="videos/newsroom.mp4" type="video/mp4"><track kind="captions" src="videos/newsroom.vtt" srclang="en" label="English"></video>
       <p class="who"><i></i>Presented by Person C</p>
     </div>
   </section>
@@ -379,7 +380,7 @@ input[type=range]{flex:1 1 260px;accent-color:var(--c);height:44px}
   </section>
   <section class="band">
     <div class="wrap">
-      <div class="vid"><div><div class="play"></div><b>Interview · 6–7 min</b>A conversation with a Black Calgarian about school, healthcare, the media, and what they'd change</div></div>
+      <video class="vid player" controls preload="metadata" playsinline poster="videos/interview.jpg" aria-label="In Their Words: interview video"><source src="videos/interview.mp4" type="video/mp4"><track kind="captions" src="videos/interview.vtt" srclang="en" label="English"></video>
       <p class="who"><i></i>Interview by Person A, Person B and Person C</p>
     </div>
   </section>
@@ -527,6 +528,9 @@ input[type=range]{flex:1 1 260px;accent-color:var(--c);height:44px}
   moves.addEventListener("change",()=>{const n=moves.querySelectorAll("input:checked").length;
     done.textContent=n===0?"":n===3?"All three. That's how a single story gets rewritten.":`${n} of 3. Every one counts.`});
 
+  const vids=[...document.querySelectorAll("video")];
+  vids.forEach(x=>x.addEventListener("play",()=>vids.forEach(o=>o!==x&&o.pause())));
+  window.addEventListener("hashchange",()=>vids.forEach(o=>o.pause()));
   window.addEventListener("hashchange",route);route();
 }
 </script>
