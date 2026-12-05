@@ -19,4 +19,4 @@ The site will be live at `https://<your-username>.github.io/three-doors/` within
 ## Still to add
 
 - The four videos (intro, one per door, and the interview) are placeholders.
-- Presenter names are placeholders (Person A, B and C).
+- Presenter names are placeholders (Talha, B and C).
