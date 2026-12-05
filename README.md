@@ -15,8 +15,3 @@ It's a single static page with no build step. Open `index.html` in a browser, or
 3. Choose the `main` branch and the `/ (root)` folder, then save.
 
 The site will be live at `https://<your-username>.github.io/three-doors/` within a minute or two.
-
-## Still to add
-
-- The four videos (intro, one per door, and the interview) are placeholders.
-- Presenter names are placeholders (Talha, B and C).
